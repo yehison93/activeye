@@ -6,15 +6,18 @@ import { useCallback } from "react";
 stereoComponent();
 
 const Camera = ({ settings }) => {
+  const ipd = settings.ipd || 64;
+  const ipdMeters = ipd / 1000; // convert mm to meters for A-Frame
   const CameraBody = useCallback(() => {
     return (
       <Entity
         primitive="a-camera"
         camera="active: true"
         look-controls="enabled: true; magicWindowTrackingEnabled: true"
-        position="0 0.9 0"
+        position={`0 0.9 0`}
         rotation={settings.rotation}
         stereocam={settings.eye === "right" ? "eye: left" : "eye: right"}
+        ipd={ipdMeters}
       >
         <Entity
           animation__mouseenter="property: visible; startEvents: mouseenter; from: false; to: true; dur: 150"
@@ -30,7 +33,7 @@ const Camera = ({ settings }) => {
         />
       </Entity>
     );
-  }, [settings.eye, settings.rotation]);
+  }, [settings.eye, settings.rotation, ipdMeters]);
 
   return (
     <>

@@ -3,7 +3,9 @@ import { useState, useEffect } from "react";
 import { Button, Container, Row } from "react-bootstrap";
 
 import useHlsVideo from "./components/player/customHooks/useHlsVideo.jsx";
-import useLocalStorage from "./components/player/customHooks/useLocalStorage.jsx";
+import useDebouncedLocalStorage from "./hooks/useDebouncedLocalStorage.js";
+import useClinicalTracking from "./hooks/useClinicalTracking.js";
+import useBreakReminder from "./hooks/useBreakReminder.js";
 // import useShake from "./components/menu/customHooks/useShake.jsx";
 import usePlaySound from "./components/player/customHooks/usePlaySound.jsx";
 import useM3uToJson from "./components/menu/customHooks/UseM3uToJson.jsx";
@@ -14,6 +16,7 @@ import useChangeChannels from "./components/player/customHooks/useChangeChannels
 
 import Player from "./components/player/Player.jsx";
 import MenuConfig from "./components/menu/component/MenuConfig.jsx";
+import IPDCalibration from "./components/calibration/IPDCalibration.jsx";
 
 import logo from "./assets/logoambliopa.png";
 import FondoDefault from "./assets/backgroundScenes/Sala-Moderna.jpg";
@@ -39,6 +42,13 @@ const defaultSettings = {
   videoName: null,
   modeVR: false,
   loadedVR: false,
+  // Parcheo dinámico y estimulación dicóptica
+  patchOpacity: 1, // 0 = sin parche, 1 = parche total del ojo sano
+  dicopticMode: false, // activar estimulación dicóptica (diferente contraste por ojo)
+  dicopticContrast: 0.5, // contraste del ojo ambliópico (0.1 a 1.0)
+  ipd: 64, // distancia interpupilar en mm (promedio adulto)
+  breakInterval: 20, // minutos entre recordatorios de pausa
+  maxDailyTime: 60, // tiempo máximo diario de terapia en minutos
 };
 
 const url = (item) => {
@@ -51,8 +61,12 @@ const url = (item) => {
 };
 
 const PlayerMain = () => {
-  const [settings, setSettings] = useLocalStorage(defaultSettings, "settings");
+  const [settings, setSettings] = useDebouncedLocalStorage(defaultSettings, "settings");
   const [hasInitialized, setHasInitialized] = useState(false);
+  const [showCalibration, setShowCalibration] = useState(!settings.ipd || settings.ipd === 64);
+
+  const clinicalTracking = useClinicalTracking();
+  const breakReminder = useBreakReminder(20, 60);
 
   const [parsed] = useM3uToJson({ m3uFile });
   const [channels, onChangeChannels] = useForm({
@@ -71,11 +85,14 @@ const PlayerMain = () => {
         videoName: null,
         modeVR: false,
         loadedVR: false,
+        patchOpacity: 1,
+        dicopticMode: false,
+        dicopticContrast: 0.5,
       }));
       finishTime();
       setHasInitialized(true);
     }
-  }, [hasInitialized]);
+  }, [hasInitialized, finishTime, setSettings]);
 
   const [attachVideo, error, playerRef] = useHlsVideo();
 
@@ -97,13 +114,6 @@ const PlayerMain = () => {
     }
   );
 
-  //funcion para reanudar el video agitando el dspositivo
-
-  // const funcShake = () => {
-  //   attachVideo(settings.stateVideo)
-  // };
-  //  useShake(settings.stateVideo, funcShake);
-
   const onTimeOut = (val) => {
     setSettings((prevSettings) => ({
       ...prevSettings,
@@ -112,6 +122,18 @@ const PlayerMain = () => {
     if (!val) {
       playSound(alertSound);
     }
+    breakReminder.endSession();
+    clinicalTracking.addSession({
+      duration: settings.timeTherapy || 0,
+      eye: settings.eye,
+      mode: settings.dicopticMode ? "dicoptic" : "patching",
+      patchOpacity: settings.patchOpacity,
+      dicopticMode: settings.dicopticMode,
+      dicopticContrast: settings.dicopticContrast,
+      ipd: settings.ipd,
+      content: settings.videoName || "unknown",
+      completed: val,
+    });
   };
 
   const onTimeInterval = (timeLeft) => {
@@ -123,9 +145,26 @@ const PlayerMain = () => {
 
   const [startTime, finishTime] = useTimeOut(onTimeOut, onTimeInterval);
 
+  const handleCalibrationComplete = (ipd) => {
+    setSettings((prevSettings) => ({ ...prevSettings, ipd }));
+    setShowCalibration(false);
+  };
+
+  const handleStartTherapy = () => {
+    breakReminder.startSession();
+  };
+
   return (
     <>
-      <div hidden={!settings.loadedVR} className="player-main">
+      {showCalibration && (
+        <div className="player-main" style={{ zIndex: 100 }}>
+          <IPDCalibration
+            ipd={settings.ipd}
+            onComplete={handleCalibrationComplete}
+          />
+        </div>
+      )}
+      <div hidden={!settings.loadedVR || showCalibration} className="player-main">
         <Button
           style={{
             position: "absolute",
@@ -174,7 +213,7 @@ const PlayerMain = () => {
           </Row>
         </Container>
       </div>
-      {!settings.loadedVR ? (
+      {!settings.loadedVR && !showCalibration ? (
         <div className="player-main">
           <LoadPage settings={settings} />
         </div>
@@ -188,6 +227,9 @@ const PlayerMain = () => {
         changeChannels={changeChannels}
         setSettings={setSettings}
         finishTime={finishTime}
+        onStartTherapy={handleStartTherapy}
+        clinicalTracking={clinicalTracking}
+        breakReminder={breakReminder}
       />
     </>
   );
