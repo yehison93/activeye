@@ -3,7 +3,6 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "packageManager": "pnpm@12.11.2",
   "scripts": {
     "dev": "set HTTPS=true&&vite",
     "build": "vite build",
