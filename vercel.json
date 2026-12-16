@@ -4,5 +4,10 @@
       "source": "/api/:path*",
       "destination": "https://stitcher-ipv4.pluto.tv/:path*"
     }
-  ]
+  ],
+  "functions": {
+    "api/**/*.js": {
+      "runtime": "nodejs20.x"
+    }
+  }
 }
