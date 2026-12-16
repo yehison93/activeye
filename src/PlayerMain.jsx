@@ -63,7 +63,7 @@ const url = (item) => {
 const PlayerMain = () => {
   const [settings, setSettings] = useDebouncedLocalStorage(defaultSettings, "settings");
   const [hasInitialized, setHasInitialized] = useState(false);
-  const [showCalibration, setShowCalibration] = useState(!settings.ipd || settings.ipd === 64);
+  const [showCalibration, setShowCalibration] = useState(!settings.ipd || settings.ipd === 0);
 
   const clinicalTracking = useClinicalTracking();
   const breakReminder = useBreakReminder(20, 60);
@@ -228,8 +228,6 @@ const PlayerMain = () => {
         setSettings={setSettings}
         finishTime={finishTime}
         onStartTherapy={handleStartTherapy}
-        clinicalTracking={clinicalTracking}
-        breakReminder={breakReminder}
       />
     </>
   );
