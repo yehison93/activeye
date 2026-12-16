@@ -23,6 +23,7 @@ const Player = ({
   attachVideo,
   changeChannels,
   finishTime,
+  onStartTherapy,
 }) => {
   const [param, setParam] = useState({});
   const [isPortrait, setIsPortrait] = useState(window.innerHeight > window.innerWidth);
@@ -99,6 +100,7 @@ const Player = ({
               ...prevSettings,
               modeVR: true,
             }));
+            onStartTherapy?.();
           },
           "exit-vr": () => {
             setSettings((prevSettings) => ({

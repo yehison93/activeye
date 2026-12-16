@@ -39,6 +39,13 @@ const defaultSettings = {
   videoName: null,
   modeVR: false,
   loadedVR: false,
+  // Parcheo dinámico y estimulación dicóptica
+  patchOpacity: 1, // 0 = sin parche, 1 = parche total del ojo sano
+  dicopticMode: false, // activar estimulación dicóptica (diferente contraste por ojo)
+  dicopticContrast: 0.5, // contraste del ojo ambliópico (0.1 a 1.0)
+  ipd: 64, // distancia interpupilar en mm (promedio adulto)
+  breakInterval: 20, // minutos entre recordatorios de pausa
+  maxDailyTime: 60, // tiempo máximo diario de terapia en minutos
 };
 
 const url = (item) => {
@@ -71,11 +78,14 @@ const PlayerMain = () => {
         videoName: null,
         modeVR: false,
         loadedVR: false,
+        patchOpacity: 1,
+        dicopticMode: false,
+        dicopticContrast: 0.5,
       }));
       finishTime();
       setHasInitialized(true);
     }
-  }, [hasInitialized]);
+  }, [hasInitialized, finishTime, setSettings]);
 
   const [attachVideo, error, playerRef] = useHlsVideo();
 
@@ -96,13 +106,6 @@ const PlayerMain = () => {
       attachVideo(urlChannels);
     }
   );
-
-  //funcion para reanudar el video agitando el dspositivo
-
-  // const funcShake = () => {
-  //   attachVideo(settings.stateVideo)
-  // };
-  //  useShake(settings.stateVideo, funcShake);
 
   const onTimeOut = (val) => {
     setSettings((prevSettings) => ({

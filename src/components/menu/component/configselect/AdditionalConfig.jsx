@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { Card, Col, Row, Form } from "react-bootstrap";
+import { Card, Col, Row, Form, Alert } from "react-bootstrap";
 
 const AdditionalConfig = ({ settings, setSettings }) => {
   const backGrounds = import.meta.glob("../../../../assets/backgroundScenes/*");
@@ -195,6 +195,69 @@ const AdditionalConfig = ({ settings, setSettings }) => {
                   />
                 </Col>
               </Row>
+            </Card.Body>
+          </Card>
+        </Form.Group>
+        <Form.Group className="mb-3">
+          <Card>
+            <Card.Header>
+              <Form.Label>Seguridad y pausas</Form.Label>
+            </Card.Header>
+            <Card.Body>
+              <Form.Group className="mb-3">
+                <Form.Label>Recordatorio de pausa cada (minutos)</Form.Label>
+                <Form.Select
+                  defaultValue={settings.breakInterval || 20}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      breakInterval: parseInt(e.target.value),
+                    })
+                  }
+                >
+                  <option value={10}>10 minutos</option>
+                  <option value={15}>15 minutos</option>
+                  <option value={20}>20 minutos (recomendado)</option>
+                  <option value={30}>30 minutos</option>
+                  <option value={60}>60 minutos</option>
+                </Form.Select>
+              </Form.Group>
+              <Form.Group className="mb-3">
+                <Form.Label>Tiempo máximo diario de terapia (minutos)</Form.Label>
+                <Form.Select
+                  defaultValue={settings.maxDailyTime || 60}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      maxDailyTime: parseInt(e.target.value),
+                    })
+                  }
+                >
+                  <option value={30}>30 minutos</option>
+                  <option value={60}>60 minutos (recomendado)</option>
+                  <option value={90}>90 minutos</option>
+                  <option value={120}>120 minutos</option>
+                </Form.Select>
+              </Form.Group>
+              <Alert variant="info">
+                Se recomienda hacer pausas cada 20 minutos para evitar fatiga visual
+                durante el tratamiento de ambliopía.
+              </Alert>
+            </Card.Body>
+          </Card>
+        </Form.Group>
+        <Form.Group className="mb-3">
+          <Card>
+            <Card.Header>
+              <Form.Label>Seguimiento clínico</Form.Label>
+            </Card.Header>
+            <Card.Body>
+              <Form.Group className="mb-3">
+                <Form.Label>Exportar registro de terapia</Form.Label>
+                <p className="text-muted small">
+                  Los registros se guardan localmente y pueden exportarse para compartir con el oftalmólogo.
+                </p>
+              </Form.Group>
             </Card.Body>
           </Card>
         </Form.Group>

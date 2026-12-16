@@ -117,6 +117,67 @@ const MenuConfigSelect = ({ settings, setSettings, setShowMenu, timeOut }) => {
                 ))}
               </Form.Select>
             </Form.Group>
+            <Form.Group hidden={settings.modeVR} className="mb-3">
+              <Form.Label>Tipo de parcheo</Form.Label>
+              <Form.Select
+                onChange={(e) => {
+                  setSettings({
+                    ...settings,
+                    dicopticMode: e.target.value === "dicoptic",
+                    patchOpacity: e.target.value === "total" ? 1 : e.target.value === "dicoptic" ? 0.5 : 0,
+                  });
+                }}
+                defaultValue={settings.dicopticMode ? "dicoptic" : settings.patchOpacity >= 1 ? "total" : "partial"}
+              >
+                <option value="total">Parche total (ojo sano completamente cubierto)</option>
+                <option value="partial">Parche parcial (ojo sano parcialmente cubierto)</option>
+                <option value="dicoptic">Estimulación dicóptica (diferente contraste por ojo)</option>
+              </Form.Select>
+            </Form.Group>
+            {settings.dicopticMode && (
+              <Form.Group hidden={settings.modeVR} className="mb-3">
+                <Form.Label>Contraste ojo ambliópico</Form.Label>
+                <Form.Range
+                  onChange={(e) => {
+                    setSettings({
+                      ...settings,
+                      dicopticContrast: parseFloat(e.target.value),
+                    });
+                  }}
+                  min={0.1}
+                  max={1}
+                  step={0.1}
+                  defaultValue={settings.dicopticContrast}
+                  type="form-range"
+                  title="Contraste del ojo ambliópico"
+                />
+                <div className="text-muted small">
+                  {Math.round(settings.dicopticContrast * 100)}% de contraste
+                </div>
+              </Form.Group>
+            )}
+            {!settings.dicopticMode && settings.patchOpacity < 1 && settings.patchOpacity > 0 && (
+              <Form.Group hidden={settings.modeVR} className="mb-3">
+                <Form.Label>Opacidad del parche</Form.Label>
+                <Form.Range
+                  onChange={(e) => {
+                    setSettings({
+                      ...settings,
+                      patchOpacity: parseFloat(e.target.value),
+                    });
+                  }}
+                  min={0}
+                  max={1}
+                  step={0.1}
+                  defaultValue={settings.patchOpacity}
+                  type="form-range"
+                  title="Opacidad del parche"
+                />
+                <div className="text-muted small">
+                  {Math.round(settings.patchOpacity * 100)}% de opacidad
+                </div>
+              </Form.Group>
+            )}
             <Form.Group>
               <Form.Label>Algunas configuraciones adicionales</Form.Label>
               <Card

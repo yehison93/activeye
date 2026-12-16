@@ -2,14 +2,14 @@ import { useRef } from "react";
 
 const useTimeOut = (onTimeOut, onTimeInterval) => {
   const intervalIdRef = useRef(null);
-  let tempTimeRef = useRef(null);
+  const tempTimeRef = useRef(null);
 
   const startTimer = (initialTime) => {
-    tempTimeRef = initialTime * 60;
+    tempTimeRef.current = initialTime * 60;
     intervalIdRef.current = setInterval(() => {
-      if (tempTimeRef > 0) {
-        tempTimeRef--;
-        // onTimeInterval(tempTime);
+      if (tempTimeRef.current > 0) {
+        tempTimeRef.current--;
+        onTimeInterval(tempTimeRef.current);
       } else {
         finishTime();
       }
@@ -20,6 +20,7 @@ const useTimeOut = (onTimeOut, onTimeInterval) => {
     const val = tempTimeRef.current <= 1;
     onTimeOut(val);
     clearInterval(intervalIdRef.current);
+    intervalIdRef.current = null;
   };
 
   return [startTimer, finishTime];
