@@ -1,12 +1,23 @@
 import { useState, useEffect } from "react";
 
 const useLocalStorage = (defaultData, nameLocalStorage) => {
-  const loadData = JSON.parse(localStorage.getItem(nameLocalStorage));
+  const loadData = () => {
+    try {
+      const stored = localStorage.getItem(nameLocalStorage);
+      return stored ? JSON.parse(stored) : defaultData;
+    } catch {
+      return defaultData;
+    }
+  };
 
-  const [data, setData] = useState(loadData || defaultData);
+  const [data, setData] = useState(loadData);
 
   useEffect(() => {
-    localStorage.setItem(nameLocalStorage, JSON.stringify(data));
+    try {
+      localStorage.setItem(nameLocalStorage, JSON.stringify(data));
+    } catch {
+      // localStorage may be unavailable or quota exceeded
+    }
   }, [data, nameLocalStorage]);
 
   return [data, setData];
